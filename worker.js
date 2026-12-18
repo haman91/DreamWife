@@ -1,5 +1,4 @@
-// backend/worker.js (Cloudflare Worker)
-// backend/worker.js (Cloudflare Worker)
+// backend/worker.js (Cloudflare Worker + Workers AI)
 const ALLOWED_ORIGINS = new Set([
   "https://haman91.github.io"
 ]);
@@ -58,6 +57,13 @@ export default {
       });
     }
 
+    if (!env.AI) {
+      return new Response(JSON.stringify({ error: "اربط Workers AI باسم AI من إعدادات الـ Worker أولًا." }), {
+        status: 500,
+        headers: { ...headers, "Content-Type": "application/json" }
+      });
+    }
+
     const ip = request.headers.get("CF-Connecting-IP") || "unknown";
     if (!checkRateLimit(ip)) {
       return new Response(JSON.stringify({ error: "تجاوزت الحد المسموح، جرّب بعد دقيقة." }), {
@@ -92,42 +98,26 @@ export default {
     ].filter(Boolean).join(" ");
 
     try {
-      const apiRes = await fetch(env.IMAGE_API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${env.IMAGE_API_KEY}`
-        },
-        body: JSON.stringify({
-          prompt,
-          aspect_ratio: "3:4"
-        })
+      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
+        prompt,
+        num_steps: 4
       });
 
-      if (!apiRes.ok) {
-        const errText = await apiRes.text();
-        return new Response(JSON.stringify({ error: "خطأ من مزوّد الصور", details: errText.slice(0, 200) }), {
+      if (!result || !result.image) {
+        return new Response(JSON.stringify({ error: "لم يرجع النموذج صورة" }), {
           status: 502,
           headers: { ...headers, "Content-Type": "application/json" }
         });
       }
 
-      const data = await apiRes.json();
-      const imageUrl = data.imageUrl || data.url || data.data?.[0]?.url || "";
-
-      if (!imageUrl) {
-        return new Response(JSON.stringify({ error: "لم يتم إرجاع رابط صورة" }), {
-          status: 502,
-          headers: { ...headers, "Content-Type": "application/json" }
-        });
-      }
+      const imageUrl = `data:image/jpeg;base64,${result.image}`;
 
       return new Response(JSON.stringify({ imageUrl }), {
         status: 200,
         headers: { ...headers, "Content-Type": "application/json" }
       });
-    } catch {
-      return new Response(JSON.stringify({ error: "تعذر الاتصال بمزوّد الصور" }), {
+    } catch (err) {
+      return new Response(JSON.stringify({ error: "فشل توليد الصورة", details: String(err?.message || err).slice(0, 200) }), {
         status: 500,
         headers: { ...headers, "Content-Type": "application/json" }
       });
