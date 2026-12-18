@@ -1,6 +1,6 @@
 // backend/worker.js (Cloudflare Worker)
 const ALLOWED_ORIGINS = new Set([
-  "https://YOUR_USERNAME.github.io"
+  "https://haman91.github.io"
 ]);
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
