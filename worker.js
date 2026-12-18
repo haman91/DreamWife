@@ -1,4 +1,5 @@
 // backend/worker.js (Cloudflare Worker)
+// backend/worker.js (Cloudflare Worker)
 const ALLOWED_ORIGINS = new Set([
   "https://haman91.github.io"
 ]);
@@ -8,7 +9,10 @@ const RATE_LIMIT_MAX = 8;
 const buckets = new Map();
 
 function corsHeaders(origin) {
-  const allowOrigin = ALLOWED_ORIGINS.has(origin) ? origin : "https://YOUR_USERNAME.github.io";
+  const allowOrigin = ALLOWED_ORIGINS.has(origin)
+    ? origin
+    : "https://haman91.github.io";
+
   return {
     "Access-Control-Allow-Origin": allowOrigin,
     "Access-Control-Allow-Methods": "POST, OPTIONS",
