@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُصوّر المواصفات الواقعي</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --panel: #171a21;
+      --line: #2a303c;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --accent-2: #2563eb;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 1.5rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      background: #101318;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-2); }
+    .btn-ghost { background: #232834; color: var(--text); }
+    .preview-box {
+      min-height: 440px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #101318;
+      position: relative;
+    }
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .status {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .status.err { color: var(--err); }
+    .status.ok { color: var(--ok); }
+    .history {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .thumb {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #101318;
+      cursor: pointer;
+    }
+    .thumb img { width: 100%; height: 150px; object-fit: cover; display: block; }
+    .note { font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>مُصوّر المواصفات الواقعي</h1>
+        <div class="sub">واجهة GitHub Pages متصلة بباكند وسيط لتوليد بورتريه تقريبي واقعي</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <form class="card" id="specForm">
+        <div class="row">
+          <div>
+            <label for="backendUrl">رابط الباكند (Worker / API)</label>
+            <input id="backendUrl" type="url" required placeholder="https://your-worker.workers.dev/api/generate" />
+          </div>
+          <div>
+            <label for="ageRange">الفئة العمرية التقريبية</label>
+            <select id="ageRange">
+              <option value="early 20s">بداية العشرينات</option>
+              <option value="mid 20s" selected>منتصف العشرينات</option>
+              <option value="late 20s">أواخر العشرينات</option>
+              <option value="early 30s">بداية الثلاثينات</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="skinTone">لون البشرة</label>
+            <select id="skinTone">
+              <option value="fair natural skin">فاتحة طبيعية</option>
+              <option value="light olive skin">حنطية فاتحة</option>
+              <option value="warm olive / wheatish skin" selected>حنطية دافئة</option>
+              <option value="tan / bronze skin">سمراء</option>
+              <option value="deep rich skin">داكنة</option>
+            </select>
+          </div>
+          <div>
+            <label for="hairStyle">الشعر / الحجاب</label>
+            <select id="hairStyle">
+              <option value="modest dark hijab, neatly draped">حجاب داكن مرتب</option>
+              <option value="soft beige hijab, natural folds">حجاب بيج ناعم</option>
+              <option value="long dark wavy hair, natural framing">شعر داكن مموج</option>
+              <option value="straight dark shoulder-length hair">شعر أسود متوسط الطول</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <div>
+            <label for="eyes">العيون والحواجب</label>
+            <input id="eyes" type="text" value="dark brown almond eyes, natural eyebrows" />
+          </div>
+          <div>
+            <label for="expression">التعبير</label>
+            <select id="expression">
+              <option value="calm warm slight smile">ابتسامة هادئة خفيفة</option>
+              <option value="serene neutral expression">ملامح هادئة طبيعية</option>
+              <option value="friendly genuine smile">ابتسامة ودودة صادقة</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label for="extraNotes">تفاصيل إضافية (إضاءة، ملابس، خلفية)</label>
+          <textarea id="extraNotes" placeholder="مثال: إضاءة نهارية طبيعية، كاميرا 85mm، بدون فلاتر أو تنعيم مفرط"></textarea>
+        </div>
+
+        <div class="actions">
+          <button class="btn-primary" type="submit" id="submitBtn">توليد الصورة</button>
+          <button class="btn-ghost" type="button" id="downloadBtn" disabled>تحميل الصورة</button>
+        </div>
+        <div class="status" id="status">تنبيه: النتيجة تقديرية وتخيلية وليست هوية لشخص حقيقي.</div>
+      </form>
+
+      <div class="card">
+        <div class="preview-box" id="previewBox">
+          <span style="color:var(--muted); padding:16px; text-align:center;">ستظهر الصورة هنا بعد التوليد</span>
+        </div>
+        <div class="note">يُحفظ سجل آخر المحاولات محليًا في متصفحك (localStorage) فقط.</div>
+        <div class="history" id="history"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "spec_portrait_history_v1";
+    const form = document.getElementById("specForm");
+    const statusEl = document.getElementById("status");
+    const previewBox = document.getElementById("previewBox");
+    const downloadBtn = document.getElementById("downloadBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const historyEl = document.getElementById("history");
+    const backendInput = document.getElementById("backendUrl");
+
+    backendInput.value = localStorage.getItem("spec_backend_url") || "";
+    let currentImageUrl = "";
+
+    function setStatus(msg, type = "") {
+      statusEl.textContent = msg;
+      statusEl.className = "status " + type;
+    }
+
+    function renderImage(src) {
+      currentImageUrl = src;
+      previewBox.innerHTML = `<img src="${src}" alt="بورتريه تقريبي" />`;
+      downloadBtn.disabled = !src;
+    }
+
+    function saveHistory(src) {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.unshift({ src, ts: Date.now() });
+      const trimmed = list.slice(0, 6);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trimmed));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      historyEl.innerHTML = list.map((item) =>
+        `<div class="thumb" title="عرض"><img src="${item.src}" alt="سجل" /></div>`
+      ).join("");
+      historyEl.querySelectorAll(".thumb").forEach((el, idx) => {
+        el.addEventListener("click", () => renderImage(list[idx].src));
+      });
+    }
+
+    renderHistory();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const backendUrl = backendInput.value.trim();
+      localStorage.setItem("spec_backend_url", backendUrl);
+
+      const payload = {
+        ageRange: document.getElementById("ageRange").value,
+        skinTone: document.getElementById("skinTone").value,
+        hairStyle: document.getElementById("hairStyle").value,
+        eyes: document.getElementById("eyes").value.trim(),
+        expression: document.getElementById("expression").value,
+        extraNotes: document.getElementById("extraNotes").value.trim(),
+        seed: Math.floor(Math.random() * 1e9)
+      };
+
+      submitBtn.disabled = true;
+      setStatus("جاري إرسال المواصفات وتوليد البورتريه...", "");
+
+      try {
+        const res = await fetch(backendUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.imageUrl) {
+          throw new Error(data.error || "فشل توليد الصورة من الباكند");
+        }
+        renderImage(data.imageUrl);
+        saveHistory(data.imageUrl);
+        setStatus("تم التوليد بنجاح.", "ok");
+      } catch (err) {
+        setStatus(err.message, "err");
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    downloadBtn.addEventListener("click", () => {
+      if (!currentImageUrl) return;
+      const a = document.createElement("a");
+      a.href = currentImageUrl;
+      a.download = "portrait-estimate.png";
+      a.click();
+    });
+  </script>
+</body>
+</html>
